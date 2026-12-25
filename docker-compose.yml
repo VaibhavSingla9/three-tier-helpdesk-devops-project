@@ -1,0 +1,45 @@
+services:
+  frontend:
+    build: ./frontend
+    image: helpdesk-frontend:1.0
+    container_name: helpdesk-frontend
+    ports:
+      - "4000:80"
+    networks:
+      - helpdesk-network
+
+  backend:
+    build: ./backend
+    image: helpdesk-backend:1.0
+    container_name: helpdesk-backend
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: helpdesk
+      JWT_SECRET: change-this-to-a-long-random-string
+    networks:
+      - helpdesk-network
+
+  database:
+    image: postgres:16
+    container_name: helpdesk-database
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: helpdesk
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    networks:
+      - helpdesk-network
+networks:
+  helpdesk-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
