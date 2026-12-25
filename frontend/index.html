@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelpDesk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ---------- Login / Register ---------- -->
+<section id="login-view">
+
+  <!-- Sign in -->
+  <div class="auth-card" id="login-card">
+    <h1>HelpDesk</h1>
+    <p class="muted">Sign in to raise or manage tickets</p>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" value="ravi@corp.com" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" value="password123" required>
+      <p class="error" id="login-error" role="alert"></p>
+      <button type="submit">Sign in</button>
+    </form>
+    <p class="small" style="margin-top:16px">
+      No account? <button class="link" id="show-register">Create one</button>
+    </p>
+    <p class="muted small">Seeded accounts &mdash; agent: asha@corp.com &middot; user: ravi@corp.com &middot; password123</p>
+  </div>
+
+  <!-- Create an account -->
+  <div class="auth-card" id="register-card" hidden>
+    <h1>Create an account</h1>
+    <p class="muted">New accounts are regular employees</p>
+    <form id="register-form">
+      <label for="reg-name">Full name</label>
+      <input id="reg-name" required>
+      <label for="reg-email">Email</label>
+      <input id="reg-email" type="email" required>
+      <label for="reg-department">Department</label>
+      <input id="reg-department" placeholder="Finance, Operations, IT...">
+      <label for="reg-password">Password</label>
+      <input id="reg-password" type="password" minlength="8" required>
+      <p class="muted small">At least 8 characters</p>
+      <p class="error" id="reg-error" role="alert"></p>
+      <button type="submit">Create account</button>
+    </form>
+    <p class="small" style="margin-top:16px">
+      Already have one? <button class="link" id="show-login">Sign in</button>
+    </p>
+  </div>
+
+</section>
+
+<!-- ---------- Main app ---------- -->
+<section id="app-view" hidden>
+  <header>
+    <h1>HelpDesk</h1>
+    <div class="who">
+      <span id="who-name"></span>
+      <span class="badge" id="who-role"></span>
+      <!-- Revealed by app.js only when the signed-in user is an agent.
+           The backend rejects the request regardless, so this is
+           tidiness, not security. -->
+      <button class="ghost" id="member-btn" hidden>Add member</button>
+      <button class="link" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <select id="filter-status">
+      <option value="">All statuses</option>
+      <option value="OPEN">Open</option>
+      <option value="IN_PROGRESS">In progress</option>
+      <option value="RESOLVED">Resolved</option>
+      <option value="CLOSED">Closed</option>
+    </select>
+    <select id="filter-priority">
+      <option value="">All priorities</option>
+      <option value="CRITICAL">Critical</option>
+      <option value="HIGH">High</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+    <button id="new-btn">Raise a ticket</button>
+  </div>
+
+  <div class="layout">
+    <div id="ticket-list" class="list"></div>
+    <div id="detail" class="detail"><p class="muted">Select a ticket to see the thread.</p></div>
+  </div>
+</section>
+
+<!-- ---------- Add member (agents only) ---------- -->
+<div id="member-modal" class="modal" hidden>
+  <form class="modal-card" id="member-form">
+    <h2>Add a team member</h2>
+    <label for="mb-name">Full name</label>
+    <input id="mb-name" required>
+    <label for="mb-email">Email</label>
+    <input id="mb-email" type="email" required>
+    <label for="mb-department">Department</label>
+    <input id="mb-department" placeholder="Finance, Operations, IT...">
+    <label for="mb-role">Role</label>
+    <select id="mb-role">
+      <option value="user">Employee &mdash; raises tickets, sees only their own</option>
+      <option value="agent">Support agent &mdash; sees and manages every ticket</option>
+    </select>
+    <label for="mb-password">Temporary password</label>
+    <input id="mb-password" type="password" minlength="8" required>
+    <p class="muted small">At least 8 characters</p>
+    <p class="error" id="mb-error" role="alert"></p>
+    <div class="row">
+      <button type="button" class="ghost" id="mb-cancel">Cancel</button>
+      <button type="submit">Create member</button>
+    </div>
+  </form>
+</div>
+
+<!-- ---------- New ticket ---------- -->
+<div id="new-modal" class="modal" hidden>
+  <form class="modal-card" id="new-form">
+    <h2>Raise a ticket</h2>
+    <label for="nt-title">Title</label>
+    <input id="nt-title" required minlength="5" placeholder="Short summary of the problem">
+    <label for="nt-category">Category</label>
+    <select id="nt-category">
+      <option>Hardware</option><option>Software</option><option>Network</option>
+      <option>Access</option><option>Email</option>
+    </select>
+    <label for="nt-priority">Priority</label>
+    <select id="nt-priority">
+      <option value="LOW">Low &mdash; 72h</option>
+      <option value="MEDIUM" selected>Medium &mdash; 24h</option>
+      <option value="HIGH">High &mdash; 8h</option>
+      <option value="CRITICAL">Critical &mdash; 4h</option>
+    </select>
+    <label for="nt-description">Description</label>
+    <textarea id="nt-description" rows="4" required minlength="10" placeholder="What happened, and what have you already tried?"></textarea>
+    <p class="error" id="nt-error" role="alert"></p>
+    <div class="row">
+      <button type="button" class="ghost" id="nt-cancel">Cancel</button>
+      <button type="submit">Submit</button>
+    </div>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

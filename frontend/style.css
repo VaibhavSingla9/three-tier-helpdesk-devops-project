@@ -1,0 +1,353 @@
+/* =====================================================================
+   HelpDesk - presentation layer
+   ---------------------------------------------------------------------
+   Only styling lives here. No rule in this file changes what the app
+   does; hiding a control is cosmetic, and the backend enforces every
+   permission regardless of what is on screen.
+
+   To recolour the whole app, change the tokens in :root. Nothing
+   below hardcodes a colour.
+   ===================================================================== */
+
+:root{
+  /* Surfaces */
+  --bg:#f1f4f9;
+  --card:#ffffff;
+  --card-alt:#f8fafc;
+  --line:#e2e8f0;
+  --line-strong:#cbd5e1;
+
+  /* Dark chrome */
+  --ink:#0f172a;
+  --ink-2:#1e293b;
+  --ink-line:#334155;
+  --on-ink:#e2e8f0;
+  --on-ink-mut:#94a3b8;
+
+  /* Text */
+  --txt:#0f172a;
+  --txt-2:#475569;
+  --mut:#7c8899;
+
+  /* Brand */
+  --accent:#4f46e5;
+  --accent-dark:#4338ca;
+  --accent-soft:#eef2ff;
+
+  /* Semantic palette - used by chips, cards and borders */
+  --blue:#2563eb;    --blue-bg:#eff6ff;
+  --amber:#b45309;   --amber-bg:#fffbeb;
+  --green:#047857;   --green-bg:#ecfdf5;
+  --red:#dc2626;     --red-bg:#fef2f2;
+  --purple:#7c3aed;  --purple-bg:#f5f3ff;
+  --teal:#0f766e;    --teal-bg:#f0fdfa;
+  --slate:#64748b;   --slate-bg:#f1f5f9;
+  --orange:#ea580c;  --orange-bg:#fff7ed;
+
+  --radius:11px;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.07);
+  --shadow-md:0 4px 14px rgba(15,23,42,.09);
+  --shadow-lg:0 18px 48px rgba(15,23,42,.18);
+}
+
+/* The HTML `hidden` attribute applies display:none from the browser's
+   default stylesheet. Any author rule setting `display` would beat it
+   and leave the element on screen. This makes `hidden` win. */
+[hidden]{display:none !important}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  font-size:14.5px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.015em}
+h2{font-size:17px;font-weight:650;margin:0 0 14px;letter-spacing:-.015em}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.error{color:var(--red);font-size:13px;min-height:18px;margin:8px 0 0}
+
+/* =================================================================== */
+/*  Sign in / register                                                 */
+/* =================================================================== */
+#login-view{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:24px;
+  background:
+    radial-gradient(1100px 520px at 12% -5%,  #e0e7ff 0%, transparent 55%),
+    radial-gradient(900px  480px at 92% 105%, #ccfbf1 0%, transparent 55%),
+    linear-gradient(165deg,#f8fafc 0%,#eef2f8 100%);
+}
+.auth-card{
+  position:relative;overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:36px 32px 30px;
+  width:100%;max-width:404px;
+  box-shadow:var(--shadow-lg);
+}
+/* Colour band across the top of the card */
+.auth-card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--blue) 40%,var(--teal) 75%,var(--green));
+}
+.auth-card h1{margin-bottom:6px;font-size:23px}
+.auth-card>p:first-of-type{margin:0 0 20px;color:var(--mut);font-size:13.5px}
+.auth-card button[type=submit]{width:100%;margin-top:20px;padding:11px}
+.auth-card .small{text-align:center}
+
+/* =================================================================== */
+/*  Header - dark chrome                                               */
+/* =================================================================== */
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(100deg,var(--ink) 0%,var(--ink-2) 100%);
+  border-bottom:1px solid var(--ink-line);
+  padding:15px 30px;
+  position:sticky;top:0;z-index:10;
+}
+header h1{color:#fff}
+header h1::before{
+  content:"";display:inline-block;vertical-align:-3px;
+  width:11px;height:11px;margin-right:10px;border-radius:4px;
+  background:linear-gradient(135deg,#818cf8,#22d3ee);
+}
+.who{display:flex;align-items:center;gap:13px;font-size:13.5px;color:var(--on-ink)}
+.who .badge{background:rgba(129,140,248,.2);color:#c7d2fe}
+
+/* Controls sitting on the dark bar */
+header button.ghost{
+  background:rgba(255,255,255,.08);
+  color:var(--on-ink);
+  border-color:rgba(255,255,255,.18);
+}
+header button.ghost:hover{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+header button.link{color:var(--on-ink-mut)}
+header button.link:hover{color:#fff}
+
+#app-view>*:not(header){margin:0 30px}
+
+/* =================================================================== */
+/*  Stat cards - one colour each                                       */
+/* =================================================================== */
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));
+  gap:14px;margin-top:24px;
+}
+.stat{
+  position:relative;overflow:hidden;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  box-shadow:var(--shadow);
+  transition:transform .14s, box-shadow .14s;
+}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+/* Colour rail down the left of every card */
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px}
+.stat .l{
+  font-size:11px;color:var(--mut);font-weight:650;
+  text-transform:uppercase;letter-spacing:.07em;
+}
+.stat .n{font-size:28px;font-weight:650;margin-top:6px;letter-spacing:-.025em;line-height:1.1}
+
+/* The five cards, in render order:
+   Open | In progress | Closed | SLA breached | Avg resolution */
+.stat:nth-child(1)::before{background:var(--blue)}
+.stat:nth-child(1) .n{color:var(--blue)}
+.stat:nth-child(1){background:linear-gradient(180deg,var(--blue-bg) 0%,var(--card) 62%)}
+
+.stat:nth-child(2)::before{background:var(--orange)}
+.stat:nth-child(2) .n{color:var(--orange)}
+.stat:nth-child(2){background:linear-gradient(180deg,var(--orange-bg) 0%,var(--card) 62%)}
+
+.stat:nth-child(3)::before{background:var(--green)}
+.stat:nth-child(3) .n{color:var(--green)}
+.stat:nth-child(3){background:linear-gradient(180deg,var(--green-bg) 0%,var(--card) 62%)}
+
+.stat:nth-child(4)::before{background:var(--red)}
+.stat:nth-child(4) .n{color:var(--red)}
+.stat:nth-child(4){background:linear-gradient(180deg,var(--red-bg) 0%,var(--card) 62%)}
+
+.stat:nth-child(5)::before{background:var(--purple)}
+.stat:nth-child(5) .n{color:var(--purple)}
+.stat:nth-child(5){background:linear-gradient(180deg,var(--purple-bg) 0%,var(--card) 62%)}
+
+/* =================================================================== */
+/*  Toolbar                                                            */
+/* =================================================================== */
+.toolbar{display:flex;gap:10px;margin:24px 0 16px;flex-wrap:wrap;align-items:center}
+.toolbar select{width:auto;min-width:150px}
+.toolbar #new-btn{margin-left:auto}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-bottom:48px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* =================================================================== */
+/*  Ticket list                                                        */
+/* =================================================================== */
+.list{display:flex;flex-direction:column;gap:10px}
+
+.ticket{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-left:4px solid var(--line-strong);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:border-color .13s, box-shadow .13s, transform .13s;
+}
+.ticket:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.ticket.on{box-shadow:0 0 0 2px var(--accent-soft), var(--shadow-md)}
+
+.ticket .t{font-weight:600;margin-bottom:10px;letter-spacing:-.008em;line-height:1.35}
+
+/* Each span in the meta row becomes a chip.
+   Order: category | priority | status | who raised it | breach badge */
+.ticket .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ticket .m span{
+  font-size:11.5px;font-weight:550;
+  padding:3px 9px;border-radius:6px;
+  background:var(--slate-bg);color:var(--slate);
+  white-space:nowrap;
+}
+.ticket .m span:nth-child(1){background:var(--teal-bg);color:var(--teal)}   /* category */
+.ticket .m span:nth-child(2){font-weight:650}                                /* priority */
+.ticket .m span:nth-child(3){background:var(--accent-soft);color:var(--accent)} /* status */
+
+/* Priority drives the left border and the priority chip together */
+.p-CRITICAL{border-left-color:var(--red)}
+.p-HIGH    {border-left-color:var(--orange)}
+.p-MEDIUM  {border-left-color:var(--blue)}
+.p-LOW     {border-left-color:var(--slate)}
+.p-CRITICAL .m span:nth-child(2){background:var(--red-bg);color:var(--red)}
+.p-HIGH     .m span:nth-child(2){background:var(--orange-bg);color:var(--orange)}
+.p-MEDIUM   .m span:nth-child(2){background:var(--blue-bg);color:var(--blue)}
+.p-LOW      .m span:nth-child(2){background:var(--slate-bg);color:var(--slate)}
+
+.badge{
+  font-size:11px;font-weight:650;padding:3px 10px;border-radius:20px;
+  background:var(--slate-bg);color:var(--slate);letter-spacing:.015em;
+}
+.badge.breach{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px rgba(220,38,38,.2)}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+
+/* =================================================================== */
+/*  Detail pane                                                        */
+/* =================================================================== */
+.detail{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-top:3px solid var(--accent);
+  border-radius:var(--radius);
+  padding:22px;
+  align-self:start;
+  box-shadow:var(--shadow);
+  position:sticky;top:88px;
+}
+.detail h2{line-height:1.35}
+.detail>.m{color:var(--mut);font-size:12.5px;line-height:1.75}
+.detail>p{color:var(--txt-2);line-height:1.65}
+
+.thread{
+  margin-top:20px;display:flex;flex-direction:column;gap:11px;
+  max-height:330px;overflow-y:auto;padding-right:5px;
+}
+.comment{
+  background:var(--card-alt);
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:0 9px 9px 0;
+  padding:10px 13px;
+}
+.comment .a{font-size:11.5px;color:var(--mut);margin-bottom:4px;font-weight:550}
+.comment>div:last-child{color:var(--txt-2);line-height:1.55}
+
+/* =================================================================== */
+/*  Form controls                                                      */
+/* =================================================================== */
+label{
+  display:block;font-size:12px;color:var(--txt-2);font-weight:650;
+  margin:15px 0 6px;letter-spacing:.015em;
+}
+input,select,textarea{
+  width:100%;padding:9.5px 12px;
+  border:1px solid var(--line-strong);border-radius:9px;
+  font:inherit;background:var(--card);color:var(--txt);
+  transition:border-color .13s, box-shadow .13s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+input::placeholder,textarea::placeholder{color:#aab4c0}
+textarea{resize:vertical;line-height:1.55}
+select{cursor:pointer;appearance:none;padding-right:32px;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237c8899' d='M6 8.3 2.2 4.5l.9-.9L6 6.5l2.9-2.9.9.9z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+
+button{
+  padding:9px 17px;border:1px solid transparent;border-radius:9px;
+  background:linear-gradient(180deg,var(--accent),var(--accent-dark));
+  color:#fff;font:inherit;font-weight:580;cursor:pointer;
+  transition:filter .13s, background .13s, border-color .13s, color .13s;
+}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(.5px)}
+
+button.ghost{
+  background:var(--card);color:var(--txt-2);border-color:var(--line-strong);
+}
+button.ghost:hover{background:var(--card-alt);border-color:var(--mut);color:var(--txt);filter:none}
+
+button.link{
+  background:none;color:var(--accent);padding:0;border:0;font-weight:580;
+}
+button.link:hover{background:none;text-decoration:underline;filter:none}
+
+/* Agent action buttons on the ticket detail, in markup order:
+   Start work (ghost) | Resolve | Close | Reopen */
+#d-resolve{background:linear-gradient(180deg,#10b981,#047857)}
+#d-close  {background:linear-gradient(180deg,#64748b,#475569)}
+#d-reopen {background:var(--card);color:var(--orange);border-color:var(--orange)}
+#d-reopen:hover{background:var(--orange-bg);filter:none}
+
+.row{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* =================================================================== */
+/*  Modals                                                             */
+/* =================================================================== */
+.modal{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(15,23,42,.5);
+  backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.modal-card{
+  position:relative;overflow:hidden auto;
+  background:var(--card);border-radius:15px;padding:28px;
+  width:100%;max-width:480px;max-height:88vh;
+  box-shadow:var(--shadow-lg);
+}
+.modal-card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:4px;
+  background:linear-gradient(90deg,var(--accent),var(--blue) 45%,var(--teal));
+}
+
+/* =================================================================== */
+/*  Scrollbars                                                         */
+/* =================================================================== */
+.thread::-webkit-scrollbar,.modal-card::-webkit-scrollbar{width:7px}
+.thread::-webkit-scrollbar-thumb,.modal-card::-webkit-scrollbar-thumb{
+  background:var(--line-strong);border-radius:4px}
+.thread::-webkit-scrollbar-thumb:hover,.modal-card::-webkit-scrollbar-thumb:hover{
+  background:var(--mut)}

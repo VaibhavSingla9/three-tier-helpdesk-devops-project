@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Secrets - never commit this. .env.example is the template to commit.
+.env
+
+# OS noise
+.DS_Store
+
+*.log
+coverage/
