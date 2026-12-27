@@ -19,7 +19,7 @@
 
 // The one place the backend address appears. Change it here if your
 // backend runs on a different port.
-const API = 'http://localhost:3000/api';
+const API = '/api';
 
 
 // ---------------------------------------------------------------------
