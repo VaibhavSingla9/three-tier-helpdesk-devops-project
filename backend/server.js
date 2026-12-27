@@ -62,10 +62,10 @@ const STATUSES   = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 // =====================================================================
 app.get('/api/health', async (req, res) => {
   try {
-    await pool.query('SELECT 1');       // cheapest possible real query
+    await pool.query('SELECT 1');
     res.json({ status: 'ok', database: 'connected' });
-  } catch (_) {
-    // 503 Service Unavailable - we are up, but a dependency is down.
+  } catch (err) {
+    console.error('Health check DB error:', err.message);
     res.status(503).json({ status: 'error', database: 'unreachable' });
   }
 });
