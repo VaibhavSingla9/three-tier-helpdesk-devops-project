@@ -14,6 +14,27 @@
 // reads process.env, which is why it is the very first line.
 require('dotenv').config();
 
+const client = require('prom-client');
+
+const register = new client.Registry();
+
+client.collectDefaultMetrics({ register });
+
+const httpRequestCounter = new client.Counter({
+  name: 'helpdesk_http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status_code'],
+  registers: [register]
+});
+
+const httpRequestDuration = new client.Histogram({
+  name: 'helpdesk_http_request_duration_seconds',
+  help: 'HTTP request duration in seconds',
+  labelNames: ['method', 'route', 'status_code'],
+  registers: [register]
+});
+
+
 const express = require('express');
 const cors    = require('cors');
 const bcrypt  = require('bcryptjs');
@@ -34,6 +55,32 @@ app.use(cors());
 // Parses an incoming JSON body into req.body.
 // Without this, req.body is undefined.
 app.use(express.json());
+
+// Prometheus HTTP request monitoring
+app.use((req, res, next) => {
+  const start = Date.now();
+
+  res.on('finish', () => {
+    const route = req.route?.path || 'unmatched';
+
+    httpRequestCounter.inc({
+      method: req.method,
+      route,
+      status_code: res.statusCode
+    });
+
+    httpRequestDuration.observe(
+      {
+        method: req.method,
+        route,
+        status_code: res.statusCode
+      },
+      (Date.now() - start) / 1000
+    );
+  });
+
+  next();
+});
 
 
 // ---------------------------------------------------------------------
@@ -561,7 +608,20 @@ app.get('/api/stats', auth.required, async (req, res, next) => {
 //  Express tries routes in the order they were registered. Anything
 //  that reaches here matched nothing above.
 
-app.use((req, res) => res.status(404).json({ error: 'No such endpoint' }));
+// Prometheus metrics endpoint
+app.get('/metrics', async (req, res, next) => {
+  try {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 404 fallback - must come AFTER all routes
+app.use((req, res) => {
+  res.status(404).json({ error: 'No such endpoint' });
+});
 
 // THE ERROR HANDLER.
 // Express knows this is an error handler because it takes FOUR
